@@ -5,4 +5,16 @@ resources:
   - ntfy-namespace.yml
   - ntfy-deployment.yml
   - ntfy-service.yml
+  - ntfy-brand.yml
   - ntfy-ingress.yml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: ntfy-brand
+    namespace: ntfy
+    files:
+      - brand/candidate-1-nodes.png
+      - brand/candidate-2-monogram.png
+      - brand/candidate-3-rack.png
