@@ -16,4 +16,5 @@ spec:
   - host: ntfy.i3sec.com.au
     http:
       paths:
+      - {path: /brand, pathType: Prefix, backend: {service: {name: ntfy-brand, port: {number: 80}}}}
       - {path: /, pathType: Prefix, backend: {service: {name: ntfy, port: {number: 80}}}}
