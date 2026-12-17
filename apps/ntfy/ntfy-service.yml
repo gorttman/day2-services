@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ntfy
+  namespace: ntfy
+  labels: {app: ntfy, app.kubernetes.io/name: ntfy, argocd.argoproj.io/managed-by: argocd}
+spec:
+  selector: {app: ntfy}
+  ports: [{name: http, port: 80, targetPort: http}]

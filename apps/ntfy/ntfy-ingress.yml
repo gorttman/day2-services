@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ntfy
+  namespace: ntfy
+  labels: {app: ntfy, app.kubernetes.io/name: ntfy, argocd.argoproj.io/managed-by: argocd}
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/renew-before: "600h"
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts: [ntfy.i3sec.com.au]
+    secretName: ntfy-tls
+  rules:
+  - host: ntfy.i3sec.com.au
+    http:
+      paths:
+      - {path: /, pathType: Prefix, backend: {service: {name: ntfy, port: {number: 80}}}}

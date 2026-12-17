@@ -1,0 +1,46 @@
+# ntfy: self-hosted push notifications (added 2026-12-17). First use: warn about Claude login expiry.
+# iOS needs the upstream relay for instant push: the server sends ntfy.sh only a content-free "poll"
+# ping (message id + SHA256 of the topic URL, body "New message"); the phone then fetches the real
+# message from THIS server. Without upstream-base-url, iOS delivery takes hours.
+# base-url must match EXACTLY the address the iOS app is set to.
+# Internal only (Pi-hole record in the dns-conf repo). No login yet: topics are long random names,
+# keep tokens and private data out of messages. The cache is an emptyDir, so a pod restart drops
+# undelivered messages; that is accepted for alerts that repeat until fixed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: ntfy
+  labels: {app: ntfy, app.kubernetes.io/name: ntfy, argocd.argoproj.io/managed-by: argocd}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ntfy}}
+  template:
+    metadata: {labels: {app: ntfy}}
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: [k8smaster]}
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+      containers:
+      - name: ntfy
+        image: binwiederhier/ntfy:v2.38.4
+        args: ["serve"]
+        env:
+        - {name: NTFY_BASE_URL, value: "https://ntfy.i3sec.com.au"}
+        - {name: NTFY_UPSTREAM_BASE_URL, value: "https://ntfy.sh"}
+        - {name: NTFY_BEHIND_PROXY, value: "true"}
+        - {name: NTFY_CACHE_FILE, value: /var/cache/ntfy/cache.db}
+        - {name: NTFY_LISTEN_HTTP, value: ":8080"}
+        ports: [{name: http, containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /v1/health, port: http}, periodSeconds: 10}
+        livenessProbe: {httpGet: {path: /v1/health, port: http}, initialDelaySeconds: 20, periodSeconds: 30}
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {memory: 256Mi}
+        volumeMounts: [{name: cache, mountPath: /var/cache/ntfy}]
+      volumes: [{name: cache, emptyDir: {}}]
