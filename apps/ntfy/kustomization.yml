@@ -15,6 +15,7 @@ configMapGenerator:
   - name: ntfy-brand
     namespace: ntfy
     files:
+      - brand/health.txt
       - brand/candidate-1-nodes.png
       - brand/candidate-2-monogram.png
       - brand/candidate-3-rack.png

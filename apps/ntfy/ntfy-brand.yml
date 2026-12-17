@@ -23,7 +23,7 @@ spec:
       - name: nginx
         image: nginxinc/nginx-unprivileged:1.27-alpine
         ports: [{name: http, containerPort: 8080}]
-        readinessProbe: {httpGet: {path: /brand/, port: http}, periodSeconds: 15}
+        readinessProbe: {httpGet: {path: /brand/health.txt, port: http}, periodSeconds: 15}
         resources:
           requests: {cpu: 5m, memory: 8Mi}
           limits: {memory: 64Mi}
